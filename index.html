@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>KR1PTX | TERMINAL CLOUD v2.2</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;700;900&display=swap");
+
+      :root {
+        /* DOJO PALETTE */
+        --bg: #050505;
+        --card-bg: #0a0a0a;
+        --panel: #111111;
+        --border: #333333;
+        --border-active: #ff2a2a;
+        --text: #eeeeee;
+        --muted: #666666;
+        --accent: #ff2a2a; /* Crimson Red */
+        --accent-dim: rgba(255, 42, 42, 0.1);
+        --good: #00ff66; /* Neon Green */
+        --bad: #ff2a2a; /* Crimson Red */
+        --warn: #ffcc00; /* Warning Yellow */
+        --info: #00ccff; /* Info Blue */
+
+        --font-main: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --font-display: "Orbitron", sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: var(--bg);
+        background-image: linear-gradient(
+            rgba(255, 255, 255, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--text);
+        font-family: var(--font-main);
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.5;
+      }
+
+      /* --- VISUAL FX --- */
+      .scanline {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--accent),
+          transparent
+        );
+        opacity: 0.1;
+        animation: scan 8s linear infinite;
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      @keyframes scan {
+        0% {
+          top: -10%;
+        }
+        100% {
+          top: 110%;
+        }
+      }
+
+      /* --- HEADER --- */
+      .system-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        background: rgba(5, 5, 5, 0.95);
+        border-bottom: 1px solid var(--border);
+        z-index: 9000;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        backdrop-filter: blur(5px);
+      }
+
+      .nav-inner {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 11px;
+        font-family: var(--font-mono);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--good);
+        border-radius: 2px;
+        box-shadow: 0 0 8px var(--good);
+        flex-shrink: 0;
+      }
+
+      #userDisplay {
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 1px;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #logoutBtn {
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 6px 10px;
+        background: transparent;
+        text-transform: uppercase;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        transition: 0.2s;
+        font-size: 10px;
+        cursor: pointer;
+      }
+      #logoutBtn:hover {
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+
+      /* --- LAYOUT CONTAINER --- */
+      .wrap {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 100px 40px 40px 40px;
+        display: grid;
+        grid-template-columns: 1fr 380px; /* Desktop Standard */
+        gap: 40px;
+        transition: filter 0.3s;
+      }
+
+      /* --- CARDS --- */
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+        width: 100%; /* Wichtig für Mobile */
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: #222;
+        transition: 0.2s;
+      }
+      .card:hover::before {
+        background: var(--accent);
+      }
+
+      .hd {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap; /* Erlaubt Umbruch im Header */
+        gap: 10px;
+      }
+
+      .hd strong {
+        font-family: var(--font-display);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #fff;
+      }
+
+      .bd {
+        padding: 25px;
+      }
+
+      /* --- TYPOGRAPHY & STATS --- */
+      .valueXL {
+        font-size: 42px;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        letter-spacing: -2px;
+        color: #fff;
+        line-height: 1.1;
+        word-wrap: break-word;
+      }
+
+      .good {
+        color: var(--good) !important;
+        text-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+      }
+      .bad {
+        color: var(--bad) !important;
+        text-shadow: 0 0 10px rgba(255, 42, 42, 0.2);
+      }
+
+      .bar-container {
+        background: #000;
+        height: 12px;
+        margin: 20px 0;
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: var(--good);
+        width: 0%;
+        transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 0 15px var(--good);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .stat-box {
+        background: #000;
+        padding: 15px;
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--accent);
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        display: block;
+      }
+      .stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        color: #fff;
+      }
+
+      /* --- FORM ELEMENTS --- */
+      input,
+      select {
+        width: 100%;
+        background: #000;
+        border: 1px solid var(--border);
+        padding: 14px;
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 16px; /* Verhindert Zoom auf iOS */
+        margin-bottom: 15px;
+        outline: none;
+        transition: 0.2s;
+        border-radius: 0;
+        -webkit-appearance: none;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--accent);
+      }
+
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        -webkit-appearance: checkbox;
+        cursor: pointer;
+      }
+
+      button {
+        padding: 14px 24px;
+        border: 1px solid var(--accent);
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1px;
+        transition: 0.2s;
+        font-family: var(--font-display);
+        -webkit-appearance: none;
+        border-radius: 0;
+        width: 100%; /* Buttons immer volle Breite für besseres Touch */
+      }
+      button:hover {
+        background: var(--accent);
+        color: #000;
+        box-shadow: 0 0 20px var(--accent);
+      }
+      button.secondary {
+        border-color: var(--border);
+        color: var(--muted);
+      }
+      button.secondary:hover {
+        border-color: #fff;
+        color: #fff;
+        background: transparent;
+        box-shadow: none;
+      }
+      button.danger {
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      button.danger:hover {
+        background: var(--bad);
+        color: #000;
+        box-shadow: 0 0 20px var(--bad);
+      }
+
+      /* --- TAG SYSTEM --- */
+      .tag-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+      .tag-btn {
+        flex: 1 1 30%; /* Damit sie sich verteilen aber nicht zu klein werden */
+        border: 1px solid var(--border);
+        color: var(--muted);
+        text-align: center;
+        padding: 12px 5px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+      }
+      .tag-btn:hover {
+        background: #111;
+        color: #fff;
+      }
+      .tag-btn.active {
+        background: var(--accent);
+        color: #000;
+        border-color: var(--accent);
+        font-weight: 900;
+      }
+
+      /* --- TABLE --- */
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #111;
+        margin-top: 10px;
+        width: 100%;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px; /* Erzwingt Scrollen wenn zu eng */
+      }
+      th,
+      td {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 1px solid #111;
+        font-family: var(--font-mono);
+      }
+      th {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      td {
+        font-size: 13px;
+        color: #ddd;
+      }
+      .tag {
+        display: inline-block;
+        padding: 4px 8px;
+        font-size: 10px;
+        background: #000;
+        border: 1px solid var(--border);
+        color: #fff;
+        margin: 0 2px 2px 0;
+      }
+
+      /* --- AUTH & OVERLAYS --- */
+      #authOverlay,
+      #paywallOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 5, 5, 0.98);
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center; /* Zentriert vertikal */
+        padding: 20px;
+        overflow-y: auto; /* Scrollbar wenn zu hoch */
+      }
+      .auth-container,
+      .paywall-box {
+        width: 100%;
+        max-width: 400px;
+        padding: 30px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--accent);
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        margin: 20px auto; /* Abstand beim Scrollen */
+      }
+      .auth-container h1,
+      .paywall-title {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 900;
+        margin-bottom: 20px;
+        color: #fff;
+      }
+      .auth-container h1 span,
+      .paywall-title {
+        color: var(--accent);
+      }
+
+      .paywall-title {
+        color: var(--bad);
+      }
+
+      /* --- MOBILE OPTIMIZATION (Der wichtige Teil) --- */
+
+      /* Standard Input Row (für Desktop nebeneinander) */
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      @media (max-width: 1100px) {
+        /* Ab Tablet schon alles untereinander für Sicherheit */
+        .wrap {
+          display: block; /* Kein Grid mehr, alles Block */
+          padding: 90px 20px 40px 20px;
+        }
+
+        .card {
+          margin-bottom: 25px; /* Abstand zwischen den Blöcken */
+        }
+
+        /* Inputs die nebeneinander waren, werden jetzt untereinander */
+        .input-row {
+          grid-template-columns: 1fr; /* Stacked */
+          gap: 10px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .system-header {
+          padding: 0 15px;
+          height: 60px;
+        }
+
+        .brand {
+          font-size: 16px;
+        }
+        #subStatus {
+          display: none;
+        }
+        #userDisplay {
+          max-width: 80px;
+        }
+
+        .hd {
+          flex-direction: column; /* Header Inhalt untereinander */
+          align-items: flex-start;
+        }
+
+        /* Performance Header spezifisch */
+        .perf-header {
+          flex-direction: column;
+          align-items: flex-start !important;
+        }
+        .perf-header > div {
+          width: 100%;
+          margin-bottom: 10px;
+        }
+        .perf-header select {
+          width: 100% !important; /* Dropdown volle Breite */
+        }
+
+        .valueXL {
+          font-size: 36px;
+        }
+
+        /* Buttons vergrößern für Touch */
+        button {
+          padding: 16px;
+          font-size: 12px;
+        }
+
+        /* Tag Buttons größer */
+        .tag-btn {
+          padding: 15px 5px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="scanline"></div>
+
+    <div id="authOverlay">
+      <div class="auth-container" id="loginForm">
+        <h1>TERMINAL <span>LOGIN</span></h1>
+        <div style="text-align: left; margin-bottom: 20px">
+          <label class="stat-label">Operator ID</label>
+          <input type="text" id="userIn" placeholder="IDENTIFIER" />
+        </div>
+        <div style="text-align: left; margin-bottom: 20px">
+          <label class="stat-label">Access Key</label>
+          <input type="password" id="passIn" placeholder="ENCRYPTED" />
+        </div>
+        <button id="loginBtn">INITIALIZE UPLINK</button>
+        <div
+          id="loginMsg"
+          class="stat-label"
+          style="
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            color: var(--accent);
+          "
+        >
+          CONNECTING...
+        </div>
+      </div>
+
+      <div class="auth-container" id="notFoundForm" style="display: none">
+        <h1>UNKNOWN <span>OPERATOR</span></h1>
+        <div class="stat-label" style="color: var(--bad); margin-bottom: 20px">
+          IDENTITY NOT FOUND
+        </div>
+        <button onclick="window.location.href='https://kr1ptxzhlss.vercel.app'">
+          INITIALIZE REGISTRATION
+        </button>
+        <button
+          class="secondary"
+          style="margin-top: 10px"
+          onclick="AuthUI.backToLogin()"
+        >
+          RETRY LOGIN
+        </button>
+      </div>
+    </div>
+
+    <div id="paywallOverlay" style="display: none">
+      <div class="paywall-box">
+        <div class="paywall-title">ACCESS DENIED</div>
+        <div
+          style="
+            color: #ccc;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            margin-bottom: 30px;
+          "
+        >
+          OPERATOR STATUS: INACTIVE<br />PAYMENT REQUIRED.
+        </div>
+        <button style="border-color: var(--bad); color: var(--bad)" id="payBtn">
+          INITIALIZE PAYMENT
+        </button>
+        <button
+          id="logoutPwBtn"
+          class="secondary"
+          style="margin-top: 15px; font-size: 10px"
+        >
+          LOGOUT
+        </button>
+      </div>
+    </div>
+
+    <header class="system-header">
+      <div class="nav-inner">
+        <div class="brand">KR1PTX<span>.TERM</span></div>
+        <div class="user-info">
+          <div class="status-dot"></div>
+          <div id="userDisplay">OP: UNKNOWN</div>
+          <div id="subStatus" style="color: var(--muted)">[CHECKING]</div>
+          <button id="logoutBtn">EXIT</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <main>
+        <div
+          class="card"
+          id="aiBox"
+          style="
+            display: none;
+            border-color: var(--accent);
+            background: rgba(255, 42, 42, 0.05);
+          "
+        >
+          <div
+            class="bd"
+            style="display: flex; gap: 20px; align-items: flex-start"
+          >
+            <div style="font-size: 30px; color: var(--accent)">
+              <i class="fas fa-brain"></i>
+            </div>
+            <div>
+              <div
+                style="
+                  font-family: var(--font-display);
+                  font-weight: 900;
+                  color: #fff;
+                  font-size: 16px;
+                "
+                id="aiTitle"
+              >
+                NEURAL ANALYSIS
+              </div>
+              <div
+                style="
+                  font-family: var(--font-mono);
+                  font-size: 12px;
+                  color: var(--accent);
+                  margin-top: 5px;
+                "
+                id="aiText"
+              >
+                SYSTEM STANDBY...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <strong>Performance</strong>
+            <span id="currentDate" class="tag">SYNC...</span>
+          </div>
+          <div class="bd">
+            <div
+              class="perf-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                margin-bottom: 15px;
+              "
+            >
+              <div>
+                <div class="stat-label">NET P/L (MONTH)</div>
+                <div class="valueXL" id="sumPnl">0.00€</div>
+              </div>
+              <div style="text-align: right">
+                <select
+                  id="monthSelect"
+                  style="width: 120px; margin: 0; background: #111"
+                ></select>
+              </div>
+            </div>
+
+            <div class="bar-container">
+              <div id="barFill" class="bar-fill"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between">
+              <span
+                class="stat-label"
+                style="color: var(--muted)"
+                id="progressText"
+                >0€ REACHED</span
+              >
+              <span
+                class="stat-label"
+                style="color: var(--muted)"
+                id="targetText"
+                >TARGET: 300€</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><strong>HISTORY</strong></div>
+          <div class="bd">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>DATE</th>
+                    <th>P/L</th>
+                    <th>TAGS</th>
+                    <th>NOTE</th>
+                    <th>CMD</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <div class="hd"><strong>BLACK BOX LOG</strong></div>
+          <div class="bd">
+            <label class="stat-label">DATE</label>
+            <input type="date" id="dateInput" />
+
+            <label class="stat-label">P/L (€)</label>
+            <input
+              type="number"
+              id="pnlInput"
+              step="0.01"
+              placeholder="+ / -"
+            />
+
+            <label class="stat-label">EXECUTION TAGS</label>
+            <div class="tag-grid" id="tagSelector">
+              <div class="tag-btn" onclick="toggleTag(this, 'FOMO')">FOMO</div>
+              <div class="tag-btn" onclick="toggleTag(this, 'REVENGE')">
+                REVENGE
+              </div>
+              <div class="tag-btn" onclick="toggleTag(this, 'NO PLAN')">
+                NO PLAN
+              </div>
+              <div class="tag-btn" onclick="toggleTag(this, 'GREED')">
+                GREED
+              </div>
+              <div class="tag-btn" onclick="toggleTag(this, 'STRATEGY')">
+                STRATEGY
+              </div>
+            </div>
+
+            <label class="stat-label">NOTE (OPTIONAL)</label>
+            <input type="text" id="noteInput" placeholder="DETAILS..." />
+
+            <button id="saveBtn">UPLOAD DATA</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color: var(--info)">
+          <div class="hd" style="border-bottom: 1px solid var(--info)">
+            <strong style="color: var(--info)">BROKER & FEES</strong>
+          </div>
+          <div class="bd">
+            <label class="stat-label">SELECT BROKER</label>
+            <select id="brokerSelect">
+              <option value="BINANCE">BINANCE</option>
+              <option value="BYBIT">BYBIT</option>
+              <option value="BITGET">BITGET</option>
+              <option value="OKX">OKX</option>
+              <option value="PHEMEX">PHEMEX</option>
+            </select>
+
+            <div class="input-row">
+              <div>
+                <label class="stat-label">AVG LEVERAGE</label>
+                <input type="number" id="avgLeverage" value="10" min="1" />
+              </div>
+              <div>
+                <label class="stat-label">AVG MARGIN (€)</label>
+                <input type="number" id="avgMargin" value="50" min="10" />
+              </div>
+            </div>
+
+            <div
+              style="
+                margin-top: 15px;
+                border-top: 1px solid #222;
+                padding-top: 15px;
+              "
+            >
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  cursor: pointer;
+                  margin-bottom: 10px;
+                "
+              >
+                <input type="checkbox" id="refActive" />
+                <span class="stat-label" style="margin: 0; color: var(--good)"
+                  >DISCOUNT CODE?</span
+                >
+              </label>
+              <div id="refInputBox" style="display: none">
+                <label class="stat-label">DISCOUNT %</label>
+                <input type="number" id="refPercent" placeholder="e.g. 10" />
+              </div>
+            </div>
+
+            <div
+              id="feeFeedback"
+              style="
+                font-family: var(--font-mono);
+                font-size: 11px;
+                color: var(--info);
+                margin-top: 10px;
+                display: none;
+              "
+            >
+              CALCULATING...
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><strong>LIVE PARAMETERS</strong></div>
+          <div class="bd">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">NEED / DAY</span>
+                <div
+                  class="stat-value"
+                  id="needPerDay"
+                  style="color: var(--warn)"
+                >
+                  0.00€
+                </div>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TRADES LEFT</span>
+                <div class="stat-value" id="tradesPerDay">0</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 25px">
+              <label class="stat-label">MONTHLY TARGET (€)</label>
+              <input type="number" id="monthlyTarget" value="300" />
+
+              <div class="input-row">
+                <div>
+                  <label class="stat-label">NET € / TRADE</label>
+                  <input type="number" id="avgPerTrade" value="2" />
+                </div>
+                <div>
+                  <label class="stat-label">MAX TRADES</label>
+                  <input type="number" id="maxTrades" value="5" />
+                </div>
+              </div>
+            </div>
+
+            <button
+              class="secondary"
+              disabled
+              style="margin-top: 10px; border-color: #333; color: #444"
+            >
+              AUTO-CALC ACTIVE
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        updateDoc,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBqy85IsGNenaRLBBrbc6ROgHBKfO9yynY",
+        authDomain: "solpaymentsystem.firebaseapp.com",
+        projectId: "solpaymentsystem",
+        storageBucket: "solpaymentsystem.firebasestorage.app",
+        messagingSenderId: "43751937486",
+        appId: "1:43751937486:web:8e6f9b089ec55fa0ff879f",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const SESSION_KEY = "TERMINAL_ACTIVE_USER";
+      const PAYMENT_URL = "https://kr1ptxzhlss.vercel.app";
+
+      const BROKERS = {
+        BINANCE: 0.0005,
+        BYBIT: 0.00055,
+        BITGET: 0.0006,
+        OKX: 0.0005,
+        PHEMEX: 0.0006,
+      };
+      let state = {
+        settings: {
+          monthlyTarget: 300,
+          avgPerTrade: 2,
+          maxTrades: 5,
+          broker: "BYBIT",
+          avgLeverage: 10,
+          avgMargin: 50,
+          refActive: false,
+          refPercent: 0,
+        },
+        entries: {},
+      };
+      let currentUser = localStorage.getItem(SESSION_KEY);
+      let currentExchangeRate = 1.08;
+      let activeTags = [];
+
+      window.AuthUI = {
+        showNotFound: () => {
+          document.getElementById("loginForm").style.display = "none";
+          document.getElementById("notFoundForm").style.display = "block";
+        },
+        backToLogin: () => {
+          document.getElementById("notFoundForm").style.display = "none";
+          document.getElementById("loginForm").style.display = "block";
+        },
+      };
+
+      window.toggleTag = (btn, tagName) => {
+        if (activeTags.includes(tagName)) {
+          activeTags = activeTags.filter((t) => t !== tagName);
+          btn.classList.remove("active");
+        } else {
+          activeTags.push(tagName);
+          btn.classList.add("active");
+        }
+      };
+
+      // --- LOGIC ---
+      async function loadUserData() {
+        if (!currentUser) return;
+        document.getElementById("authOverlay").classList.add("hidden");
+        document.getElementById("authOverlay").style.display = "none"; // Hard hide
+        document.getElementById("userDisplay").textContent =
+          "OP: " + currentUser.toUpperCase();
+
+        try {
+          const userRef = doc(db, "users", currentUser);
+          const userSnap = await getDoc(userRef);
+          if (userSnap.exists()) {
+            const fullData = userSnap.data();
+            if (fullData.paid === true) {
+              if (window.innerWidth > 768)
+                document.getElementById("subStatus").innerHTML =
+                  "<span style='color:var(--good)'>[ACCESS: GRANTED]</span>";
+              if (fullData.data) {
+                state = fullData.data;
+                // Defaults ensure
+                if (!state.settings) state.settings = {};
+                state.settings.broker = state.settings.broker || "BYBIT";
+                state.settings.avgLeverage = state.settings.avgLeverage || 10;
+                initDashboard();
+              }
+            } else {
+              showPaywall();
+            }
+          } else {
+            localStorage.removeItem(SESSION_KEY);
+            location.reload();
+          }
+        } catch (e) {
+          console.log(e);
+        }
+      }
+
+      function showPaywall() {
+        document.getElementById("paywallOverlay").style.display = "flex";
+        document.querySelector(".wrap").style.filter = "blur(15px)";
+        document.getElementById("logoutBtn").disabled = true;
+        document.getElementById("payBtn").onclick = () =>
+          (window.location.href = `${PAYMENT_URL}?user=${currentUser}`);
+      }
+
+      async function login(u, p) {
+        if (!u || !p) return alert("MISSING CREDENTIALS");
+        const btn = document.getElementById("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "VERIFYING...";
+
+        try {
+          const userRef = doc(db, "users", u);
+          const snap = await getDoc(userRef);
+          if (snap.exists() && snap.data().pass === p) {
+            localStorage.setItem(SESSION_KEY, u);
+            window.location.reload();
+          } else {
+            alert("INVALID CREDENTIALS");
+            btn.disabled = false;
+            btn.textContent = "INITIALIZE UPLINK";
+          }
+        } catch (e) {
+          alert("CONNECTION ERROR");
+          btn.disabled = false;
+          btn.textContent = "INITIALIZE UPLINK";
+        }
+      }
+
+      async function saveData() {
+        if (!currentUser) return;
+        await updateDoc(doc(db, "users", currentUser), { data: state });
+        render();
+      }
+
+      function initDashboard() {
+        updateMonths();
+        render();
+        fetchExchangeRate();
+
+        // Datum setzen
+        document.getElementById("dateInput").value = new Date()
+          .toISOString()
+          .slice(0, 10);
+        document.getElementById("currentDate").textContent = new Date()
+          .toLocaleDateString()
+          .toUpperCase();
+
+        // Save Entry
+        document.getElementById("saveBtn").onclick = () => {
+          const d = document.getElementById("dateInput").value;
+          const p = Number(document.getElementById("pnlInput").value);
+          const n = document.getElementById("noteInput").value;
+          if (d) {
+            const entryId = Date.now().toString();
+            state.entries[entryId] = {
+              date: d,
+              pnl: p,
+              note: n,
+              tags: [...activeTags],
+            };
+            saveData();
+            document.getElementById("pnlInput").value = "";
+            document.getElementById("noteInput").value = "";
+            activeTags = [];
+            document
+              .querySelectorAll(".tag-btn")
+              .forEach((btn) => btn.classList.remove("active"));
+          }
+        };
+
+        // Inputs laden & Listeners
+        const s = state.settings;
+        const setVal = (id, val) => {
+          if (document.getElementById(id))
+            document.getElementById(id).value = val;
+        };
+
+        setVal("monthlyTarget", s.monthlyTarget || 300);
+        setVal("avgPerTrade", s.avgPerTrade || 2);
+        setVal("maxTrades", s.maxTrades || 5);
+        setVal("brokerSelect", s.broker || "BYBIT");
+        setVal("avgLeverage", s.avgLeverage || 10);
+        setVal("avgMargin", s.avgMargin || 50);
+
+        document.getElementById("refActive").checked = s.refActive || false;
+        document.getElementById("refInputBox").style.display = s.refActive
+          ? "block"
+          : "none";
+        setVal("refPercent", s.refPercent || "");
+
+        // Auto Save Listeners
+        [
+          "monthlyTarget",
+          "avgPerTrade",
+          "maxTrades",
+          "avgLeverage",
+          "avgMargin",
+        ].forEach((id) => {
+          document.getElementById(id).oninput = (e) => {
+            state.settings[id] = Number(e.target.value);
+            saveData();
+          };
+        });
+
+        document.getElementById("brokerSelect").onchange = (e) => {
+          state.settings.broker = e.target.value;
+          saveData();
+        };
+
+        document.getElementById("refActive").onchange = (e) => {
+          state.settings.refActive = e.target.checked;
+          document.getElementById("refInputBox").style.display = e.target
+            .checked
+            ? "block"
+            : "none";
+          saveData();
+        };
+        document.getElementById("refPercent").oninput = (e) => {
+          state.settings.refPercent = Number(e.target.value);
+          saveData();
+        };
+        document.getElementById("monthSelect").onchange = render;
+      }
+
+      function updateMonths() {
+        const sel = document.getElementById("monthSelect");
+        const months = new Set([new Date().toISOString().slice(0, 7)]);
+        Object.values(state.entries || {}).forEach((obj) =>
+          months.add((obj.date || "").slice(0, 7))
+        );
+        sel.innerHTML = "";
+        Array.from(months)
+          .sort()
+          .reverse()
+          .forEach((m) => {
+            if (!m) return;
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.textContent = m;
+            sel.appendChild(opt);
+          });
+      }
+
+      async function fetchExchangeRate() {
+        try {
+          const res = await fetch(
+            "https://api.binance.com/api/v3/ticker/price?symbol=EURUSDT"
+          );
+          const data = await res.json();
+          if (data.price) {
+            currentExchangeRate = parseFloat(data.price);
+            render();
+          }
+        } catch (e) {}
+      }
+
+      function updateCalculations(currentSum) {
+        const target = state.settings.monthlyTarget || 300;
+        const remaining = target - currentSum;
+        const today = new Date();
+        const lastDay = new Date(
+          today.getFullYear(),
+          today.getMonth() + 1,
+          0
+        ).getDate();
+        const daysLeft = Math.max(1, lastDay - today.getDate());
+
+        const dailyNeededNet = remaining > 0 ? remaining / daysLeft : 0;
+        const avgTradeNet = state.settings.avgPerTrade || 1;
+        const tradesNeeded = Math.ceil(dailyNeededNet / avgTradeNet);
+
+        // Fee Calc
+        const brokerName = state.settings.broker || "BYBIT";
+        let baseFee = BROKERS[brokerName] || 0.0006;
+        if (state.settings.refActive && state.settings.refPercent > 0) {
+          baseFee = baseFee * (1 - state.settings.refPercent / 100);
+        }
+
+        const lev = state.settings.avgLeverage || 10;
+        const margin = state.settings.avgMargin || 50;
+        const feePerTrade = margin * lev * baseFee * 2;
+        const totalDailyFees = tradesNeeded * feePerTrade;
+        const dailyNeededGross = dailyNeededNet + totalDailyFees;
+
+        // UI
+        const feeBox = document.getElementById("feeFeedback");
+        feeBox.style.display = "block";
+        feeBox.innerHTML = `FEE/TRADE: <span style="color:#fff">${feePerTrade.toFixed(
+          2
+        )}€</span> (Lev:${lev}x)`;
+
+        const usdtVal = (dailyNeededGross * currentExchangeRate).toFixed(2);
+        document.getElementById(
+          "needPerDay"
+        ).innerHTML = `${dailyNeededGross.toFixed(
+          2
+        )}€<div style="font-size:0.7em; color:#fff; margin-top:2px;">≈ ${usdtVal} USDT</div>`;
+        document.getElementById("tradesPerDay").textContent =
+          remaining > 0 ? tradesNeeded : "DONE";
+      }
+
+      function render() {
+        const ym = document.getElementById("monthSelect").value;
+        const entries = Object.entries(state.entries || {}).filter(([k, v]) =>
+          (v.date || k).startsWith(ym)
+        );
+        const sum = entries.reduce(
+          (a, b) => a + (b[1].pnl !== undefined ? b[1].pnl : b[1]),
+          0
+        );
+
+        const sumEl = document.getElementById("sumPnl");
+        sumEl.textContent = sum.toFixed(2) + "€";
+        sumEl.className = "valueXL " + (sum >= 0 ? "good" : "bad");
+
+        const pct = (sum / (state.settings.monthlyTarget || 1)) * 100;
+        document.getElementById("barFill").style.width =
+          Math.min(100, Math.max(0, pct)) + "%";
+        document.getElementById("barFill").style.background =
+          sum < 0 ? "var(--bad)" : "var(--good)";
+
+        document.getElementById("progressText").textContent = `${sum.toFixed(
+          2
+        )}€ / ${Math.round(pct)}%`;
+        document.getElementById(
+          "targetText"
+        ).textContent = `GOAL: ${state.settings.monthlyTarget}€`;
+
+        updateCalculations(sum);
+
+        // Table
+        const body = document.getElementById("tableBody");
+        body.innerHTML = entries.length
+          ? ""
+          : '<tr><td colspan="5" style="color:#444; text-align:center; padding:20px;">NO DATA</td></tr>';
+
+        entries
+          .sort((a, b) => (b[1].date || b[0]).localeCompare(a[1].date || a[0]))
+          .forEach(([id, obj]) => {
+            const tr = document.createElement("tr");
+            const tags = (obj.tags || [])
+              .map((t) => `<span class="tag">${t}</span>`)
+              .join("");
+            tr.innerHTML = `
+                <td>${obj.date}</td>
+                <td class="${obj.pnl >= 0 ? "good" : "bad"}">${obj.pnl.toFixed(
+              2
+            )}€</td>
+                <td>${tags || "-"}</td>
+                <td style="color:#666">${obj.note || "-"}</td>
+                <td><button class="danger" style="padding:5px; width:auto;">DEL</button></td>
+            `;
+            tr.querySelector("button").onclick = async () => {
+              if (confirm("DELETE?")) {
+                delete state.entries[id];
+                await saveData();
+              }
+            };
+            body.appendChild(tr);
+          });
+
+        // AI Logic simplistic
+        const lossEntries = entries.filter((e) => e[1].pnl < 0);
+        if (lossEntries.length > 2) {
+          document.getElementById("aiBox").style.display = "block";
+          document.getElementById("aiTitle").textContent = "PATTERN WARNING";
+          document.getElementById(
+            "aiText"
+          ).textContent = `DETECTED ${lossEntries.length} LOSSES. REVIEW STRATEGY.`;
+        } else {
+          document.getElementById("aiBox").style.display = "none";
+        }
+      }
+
+      document.getElementById("loginBtn").onclick = () =>
+        login(
+          document.getElementById("userIn").value.trim(),
+          document.getElementById("passIn").value.trim()
+        );
+      const logout = () => {
+        localStorage.removeItem(SESSION_KEY);
+        location.reload();
+      };
+      document.getElementById("logoutBtn").onclick = logout;
+      document.getElementById("logoutPwBtn").onclick = logout;
+
+      if (currentUser) loadUserData();
+    </script>
+  </body>
+</html>
